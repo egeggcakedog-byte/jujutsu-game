@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>咒術對決 V10.5.8：宿儺覺醒與魔虛羅召喚版</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#fff;font-family:system-ui,"Noto Sans TC",sans-serif;touch-action:none}
+body{display:flex;align-items:stretch;justify-content:center;background:radial-gradient(ellipse at 50% 15%,#233b5b 0%,#0b1425 55%,#050912 100%)}
+#console{width:min(100vw,560px);height:100dvh;min-height:0;padding:12px 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;background:linear-gradient(145deg,#26364b,#111b2b 45%,#080f1c);border-left:1px solid #6684a455;border-right:1px solid #6684a455;box-shadow:0 0 55px #000b}
+#gameframe{position:relative;flex:0 0 auto;width:100%;aspect-ratio:4/3;max-height:48vh;overflow:hidden;background:#101b2b;border:5px solid #050a12;border-radius:15px;box-shadow:inset 0 0 0 1px #7895b566,0 8px 18px #0009}#gameframe:before,#gameframe:after{content:'';position:absolute;left:0;right:0;height:5%;background:#000;z-index:4;pointer-events:none}#gameframe:before{top:0}#gameframe:after{bottom:0}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;background:#101b2b}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+.panel{background:#07101ddd;border:1px solid #6da8ff66;border-radius:9px;padding:6px 8px;backdrop-filter:blur(6px);font-size:11px}
+.bar{height:7px;width:112px;background:#344052;border-radius:9px;overflow:hidden;margin-top:3px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#28c6ff,#547bff)}
+#message{position:absolute;top:72px;left:50%;transform:translateX(-50%);background:#081326e8;border:1px solid #79b8ff88;border-radius:18px;padding:5px 10px;font-size:11px;white-space:nowrap;pointer-events:none;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+#topright{position:absolute;right:8px;top:8px;display:flex;gap:5px;pointer-events:auto}
+#topright button{min-height:30px;padding:4px 8px;font-size:10px}
+#overlay{position:absolute;inset:0;background:#050a14df;display:flex;align-items:center;justify-content:center;padding:12px}
+#menu{max-width:430px;width:100%;max-height:95%;overflow:auto;background:#101d32;border:1px solid #76baff88;border-radius:16px;padding:17px;text-align:center;box-shadow:0 15px 60px #000b}
+#chargrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.char{min-height:64px;padding:8px}.char.selected{outline:2px solid #7ed8ff;background:linear-gradient(145deg,#245c86,#263b70)}.char:disabled{opacity:.45;filter:grayscale(.7)}
+#storyhud{display:none;min-width:118px}#storybar{height:6px;background:#344052;border-radius:8px;overflow:hidden;margin-top:4px}#storyfill{height:100%;width:0;background:linear-gradient(90deg,#ffbd62,#ff6b8d)}#storybtn{border-color:#ffc36b;background:linear-gradient(145deg,#754b21,#3e2b20)}
+#sixeyes.active{border-color:#9beaff;background:linear-gradient(145deg,#17658b,#183c66);box-shadow:0 0 14px #55caff88}#itembtn{border-color:#8df0bd;background:linear-gradient(145deg,#176448,#103a32)}
+h1{font-size:21px;margin:0 0 7px}p{color:#c7d8ed;line-height:1.45;font-size:12px;margin:7px 0}
+#start{width:100%;margin-top:8px;background:linear-gradient(120deg,#1764a8,#6844ba);font-size:15px}
+.small{font-size:10px;color:#9db4d0}
+button{border:1px solid #a9d3ff99;background:linear-gradient(155deg,#1d3b60,#10233d);color:#fff;border-radius:13px;min-height:48px;font-weight:750;font-size:12px;box-shadow:0 4px 9px #0008;touch-action:manipulation;user-select:none}
+button:active{transform:scale(.96);background:#2866a9}
+#controls{position:relative;inset:auto;flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;padding:8px;border:1px solid #526b8c88;border-radius:22px;background:linear-gradient(160deg,#1a2a40,#0b1422 72%);box-shadow:inset 0 2px 8px #ffffff0a,0 8px 18px #0008;pointer-events:auto}
+#missiondock{flex:0 0 auto;min-height:46px;max-height:78px;padding:6px 10px;overflow:hidden;background:#07101ddd;border-color:#ffc36b66}
+.missionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#ffd58c}
+#missionmode{color:#9fc8ef;font-size:9px}
+#missiondock #objective{font-size:11px;line-height:1.25;color:#eef5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#storyhud{display:none;min-width:0;margin-top:3px;font-size:9px;line-height:1.15}
+#storyhud b{margin-right:7px;color:#ffd58c}
+#storylabel{color:#c9d9ed}
+#storybar{height:4px;background:#344052;border-radius:8px;overflow:hidden;margin-top:3px}
+#storyfill{height:100%;width:0;background:linear-gradient(90deg,#ffbd62,#ff6b8d)}
+#controlrow{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 0;pointer-events:auto}
+#stick{position:relative;flex:0 0 clamp(112px,34vw,150px);width:clamp(112px,34vw,150px);height:clamp(112px,34vw,150px);max-height:100%;border-radius:50%;background:radial-gradient(circle,#263e5d 0%,#14263d 62%,#091321 64%);border:3px solid #7189a766;box-shadow:inset 0 4px 12px #000b,0 4px 10px #0008;pointer-events:auto;touch-action:none}
+#stick:after{content:'';position:absolute;inset:12px;border-radius:50%;border:1px dashed #8eb7e344}
+#nub{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:linear-gradient(145deg,#d6eaff,#6389b6);border:2px solid #f4f9ff;box-shadow:0 4px 10px #0009;z-index:1}
+#buttons{position:relative;display:grid;grid-template-columns:repeat(2,minmax(66px,1fr));gap:8px;flex:1;max-width:235px;pointer-events:auto}
+#buttons button{min-width:0;min-height:clamp(46px,8vh,62px);padding:5px 3px}
+#buttons button[data-act="purple"]{border-color:#c29bff;background:linear-gradient(145deg,#58358d,#241c4b)}
+#buttons button[data-act="domain"]{border-color:#d5baff;background:linear-gradient(145deg,#513b7a,#201a3c)}
+#buttons button[data-act="dash"]{border-color:#75d9ff}
+@media(max-height:650px){#console{padding:7px;gap:7px}#gameframe{max-height:42vh}#controls{padding:6px;gap:5px}#missiondock{min-height:40px;max-height:58px;padding:4px 8px}#missiondock #objective{font-size:10px}#controlrow{gap:6px}#buttons{gap:5px}#buttons button{min-height:38px;font-size:10px}#stick{width:104px;height:104px;flex-basis:104px}#nub{width:42px;height:42px;margin:-21px}}
+@media(min-width:700px){#console{border-radius:28px;margin:12px;height:calc(100dvh - 24px);padding:16px}#gameframe{max-height:46vh}#controls{padding-left:24px;padding-right:24px}#buttons{max-width:260px;gap:10px}}
+</style>
+</head>
+<body>
+<div id="console">
+<div id="gameframe">
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="panel"><b id="charname">五條悟</b><div>生命</div><div class="bar"><div id="hp" class="fill"></div></div><div>咒力 <span id="energy">100</span>%</div></div>
+ <div class="panel"><b id="mode">涉谷街區</b><div>擊敗：<span id="kills">0</span></div><div>藥水：⚡<span id="energyPotions">0</span>　❤<span id="healthPotions">0</span></div></div><div class="panel" id="bosshud" style="display:none;min-width:120px"><b id="bosstitle">特級咒靈</b><div class="bar" style="width:100px"><div id="bossfill" class="fill" style="background:linear-gradient(90deg,#ff477e,#a52c65)"></div></div></div> 
+</div>
+<div id="message">左側移動・右側施放技能</div>
+<div id="topright"><button id="fullscreen">⛶ 最大化</button><button id="mapbtn">世界地圖</button><button id="switch">切換：競技場</button><button id="storybtn">主線</button><button id="pause">暫停</button></div>
+<div id="mapoverlay" style="display:none;position:absolute;inset:0;z-index:8;background:#050a14eF;align-items:center;justify-content:center;padding:12px"><div id="mapmenu" style="width:100%;max-width:390px;background:#101d32;border:1px solid #76baff88;border-radius:16px;padding:16px;text-align:center"><h1>世界地圖</h1><p>選擇要前往的區域。每個地點都有自己的探索目標。</p><div id="mapchoices" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><button id="closemap" style="width:100%;margin-top:10px">返回遊戲</button></div></div><div id="overlay"><div id="menu">
+<h1>選擇你的咒術師</h1>
+<p>V10.4 新增動畫順序主線。主線會自動使用虎杖，完成章節逐步解鎖角色；自由探索則可選擇已解鎖角色。</p>
+<div id="chargrid"><button class="char selected" data-char="gojo">🔵 五條悟<br><small>六眼・無下限</small></button><button class="char" data-char="yuji">🟥 虎杖悠仁<br><small>逕庭拳・黑閃</small></button><button class="char" data-char="megumi">🟣 伏黑惠<br><small>十種影法術</small></button><button class="char" data-char="nobara">🟠 釘崎野薔薇<br><small>芻靈咒法</small></button></div>
+<p>技能會依角色改變。擊敗咒靈有機會掉落能量藥水或補血藥水，靠近即可撿起。<br>電腦也可使用 WASD／方向鍵移動、J 攻擊、U/I/O 技能、空白鍵瞬移。</p>
+<button id="start">自由探索</button><button id="startai" style="width:100%;margin-top:8px;border-color:#69e5ff;background:linear-gradient(120deg,#17617a,#263c70)">⚔ AI 對戰</button><div id="aisetup" style="display:none;margin-top:10px;text-align:left;background:#0b1728;padding:10px;border-radius:10px"><label>你的角色　<select id="aiplayer"></select></label><br><label>AI 對手　<select id="aiopponent"></select></label><br><label>難度　<select id="aidifficulty"><option value="0.75">簡單</option><option value="1" selected>普通</option><option value="1.35">困難</option></select></label><br><button id="aigo" style="width:100%;margin-top:8px">開始對戰</button></div><button id="startstory" style="width:100%;margin-top:8px;border-color:#ffc36b;background:linear-gradient(120deg,#9b5d25,#63345d)">▶ 開始動畫主線</button>
+<div class="small">V10.5.11 · 手機 NPC 交談按鈕</div>
+</div></div>
+</div><!-- gameframe -->
+<div id="controls">
+ <div id="missiondock" class="panel">
+  <div class="missionhead"><b>目前任務</b><span id="missionmode">自由探索</span></div>
+  <div id="objective">探索涉谷・清除咒靈</div>
+  <div id="storyhud"><b id="storytitle">主線進度</b><span id="storylabel">第1話</span><div id="storybar"><div id="storyfill"></div></div></div>
+ </div>
+ <div id="controlrow">
+ <div id="stick"><div id="nub"></div></div>
+ <div id="buttons">
+  <button data-act="attack">普通攻擊</button><button data-act="blue">蒼</button>
+  <button data-act="red">赫</button><button data-act="purple">茈</button>
+  <button data-act="domain">領域展開</button><button data-act="dash">瞬移</button><button id="sukunaSwitch" style="display:none;border-color:#ff526d;background:linear-gradient(145deg,#7e1d36,#351020)">宿儺覺醒</button><button id="sixeyes">六眼：關閉</button><button id="itembtn">使用藥水</button><button id="talkbtn" style="border-color:#ffd27a;background:linear-gradient(145deg,#79551e,#382b18)">交談／互動</button>
+ </div>
+</div>
+</div><!-- console -->
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),frame=document.getElementById('gameframe');
+let W=0,H=0, dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.35);W=frame.clientWidth;H=frame.clientHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const world={w:2200,h:1600};
+let player={x:1100,y:800,r:17,hp:100,en:100,face:0,inv:0,attack:0};
+let enemies=[],shots=[],fx=[],items=[],kills=0,arena=false,paused=false,started=false,domain=0,shake=0,keys={},joy={x:0,y:0},sixEyes=false,blindfoldProgress=0,selectedChar='gojo',energyPotions=0,healthPotions=0;
+let sukunaActive=false,sukunaTimer=0,sukunaUsed=false;
+let gaitPhase=0,walkBlend=0;
+let aiBattle=false,aiOpponent=null,aiDifficulty=1,aiCooldown=0,aiPlayerChar='gojo';
+const aiNames={gojo:'五條悟',yuji:'虎杖悠仁',megumi:'伏黑惠',nobara:'釘崎野薔薇',sukuna:'兩面宿儺'};
+let mahoragaActive=false,megumiDown=null,mahoragaTimer=0;
+const zones=[{id:'shibuya',name:'涉谷街區',objective:'探索商店街，調查結界異變。',npc:'輔助監督'},{id:'school',name:'東京咒術高專',objective:'與老師交談並完成訓練。',npc:'夜蛾校長'},{id:'sendai',name:'仙台市區',objective:'尋找封印物線索並幫助居民。',npc:'居民'},{id:'schoolruin',name:'廢棄學校',objective:'調查校舍中的異常痕跡。',npc:'調查員'},{id:'shinjuku',name:'新宿',objective:'探索決戰區域，迎戰強敵。',npc:'輔助監督'}];
+let zoneIndex=0,cutscene=0,bossCooldown=0,bossIntro=0,activeBoss=null;
+const currentZone=()=>zones[zoneIndex];
+let storyMode=false,storyStage=0,stageKills=0;
+const storyStages=[
+ {title:'第1話：兩面宿儺',desc:'前往校園封印物附近，擊退咒靈。',need:3,unlock:'伏黑惠'},
+ {title:'少年院事件',desc:'與伏黑並肩完成任務，清除咒靈。',need:4,unlock:'釘崎野薔薇'},
+ {title:'交流會篇',desc:'迎戰更強的咒靈，證明自己的實力。',need:5,unlock:'五條悟'},
+ {title:'涉谷事變',desc:'涉谷結界出現異變，完成本階段戰鬥。',need:7,unlock:'主線章節完成'}
+];
+let unlocked={gojo:true,yuji:true,megumi:true,nobara:true};
+const MAX_FX=150, MAX_SHOTS=18, MAX_ENEMIES=12;
+let lastFrame=0, frameSkip=0;
+function spawn(n=9){enemies=[];activeBoss=null;for(let i=0;i<Math.min(n,MAX_ENEMIES);i++){let a=Math.random()*Math.PI*2,d=180+Math.random()*520;enemies.push({x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d,r:15+Math.random()*5,hp:arena?95:55,max:arena?95:55,spd:arena?1.05:.72,hit:0})}}
+function enterZone(index){zoneIndex=index;arena=false;player.x=1100;player.y=800;shots=[];spawn(7);cutscene=115;document.getElementById('mode').textContent=currentZone().name;document.getElementById('objective').textContent=currentZone().objective;document.getElementById('missionmode').textContent=storyMode?'動畫主線':'自由探索';say(`場景切換：${currentZone().name}。${currentZone().objective}`);document.getElementById('mapoverlay').style.display='none';}
+function spawnBoss(){if(activeBoss||bossCooldown>0||arena)return;const b={x:player.x+210,y:player.y-90,r:31,hp:420,max:420,spd:zoneIndex===4?1.25:1.0,hit:0,boss:true,phase:1};enemies.push(b);activeBoss=b;bossIntro=120;document.getElementById('bosshud').style.display='block';document.getElementById('bosstitle').textContent=`${currentZone().name}・特級咒靈`;say('警告！特級咒靈現身！Boss 戰開始！');}
+spawn();
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function say(t){document.getElementById('message').textContent=t}
+function burst(x,y,color,n=18){n=Math.min(n,MAX_FX-fx.length);for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*5;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:25+Math.random()*20,max:45,color,r:2+Math.random()*4})}}
+function ring(x,y,color,r=30){if(fx.length<MAX_FX)fx.push({x,y,ring:r,life:24,max:24,color})}
+function nearest(){let best=null,bd=1e9;for(const e of enemies){let d=Math.hypot(e.x-player.x,e.y-player.y);if(d<bd){bd=d;best=e}}return best}
+function summonMahoraga(){
+ if(selectedChar!=='megumi'||mahoragaActive)return;
+ if(player.en<60){say('咒力不足！召喚魔虛羅需要 60 點咒力。');return;}
+ player.en-=60;megumiDown={x:player.x,y:player.y,face:player.face};mahoragaActive=true;mahoragaTimer=900;selectedChar='mahoraga';player.hp=100;player.inv=90;refreshCharacterUI();
+ burst(player.x,player.y,'#7d83b8',55);ring(player.x,player.y,'#b7c3e8',95);say('調伏儀式！伏黑倒下，魔虛羅登場！現在由你操控魔虛羅！');
+}
+function switchToSukuna(){if(selectedChar!=='yuji'||sukunaActive||sukunaUsed||player.hp>25)return; sukunaUsed=true;sukunaActive=true;sukunaTimer=600;selectedChar='sukuna';player.hp=100;player.inv=100;player.en=100;refreshCharacterUI();burst(player.x,player.y,'#ff315b',55);ring(player.x,player.y,'#ff315b',110);say('宿儺覺醒！虎杖暫時交出身體，現在由你操控宿儺！');}
+function endSukuna(){sukunaActive=false;sukunaTimer=0;selectedChar='yuji';player.hp=25;player.inv=100;refreshCharacterUI();burst(player.x,player.y,'#ff8b9e',35);say('宿儺離開！虎杖重新掌握身體。');}
+function endMahoraga(){mahoragaActive=false;mahoragaTimer=0;selectedChar='megumi';if(megumiDown){player.x=megumiDown.x;player.y=megumiDown.y;megumiDown=null;}player.hp=35;player.en=Math.max(player.en,10);player.inv=100;refreshCharacterUI();burst(player.x,player.y,'#8794c4',28);say('魔虛羅戰鬥結束，伏黑恢復意識！');}
+function useSkill(type){
+ if(paused||!started||document.hidden)return;
+ if(type==='domain'&&selectedChar==='megumi'){summonMahoraga();return;}
+ const costs={attack:0,blue:12,red:18,purple:35,domain:60,dash:8};let c=costs[type]||0;if(sixEyes&&selectedChar==='gojo'&&type!=='attack')c=Math.ceil(c*.5);
+ if(player.en<c){say('咒力不足！');return}player.en-=c;
+ let f=player.face,dx=Math.cos(f),dy=Math.sin(f);
+ if(type==='attack'){player.attack=13;for(const e of enemies){if(e.dead)continue;let vx=e.x-player.x,vy=e.y-player.y,d=Math.hypot(vx,vy);if(d<75&&vx*dx+vy*dy>0){damage(e,24,dx*5,dy*5)}}burst(player.x+dx*38,player.y+dy*38,'#bdeaff',10)}
+ if(type==='blue'){
+ if(selectedChar==='sukuna'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<190)damage(e,52,dx*12,dy*12)}burst(player.x+dx*65,player.y+dy*65,'#ff496e',30);say('宿儺・解！');}
+ else if(selectedChar==='mahoraga'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<175)damage(e,58,dx*10,dy*10)}burst(player.x+dx*55,player.y+dy*55,'#c6d0ee',30);say('魔虛羅・巨刃斬！');}
+ else if(selectedChar==='yuji'){player.attack=18;for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<88)damage(e,30,dx*7,dy*7)}burst(player.x+dx*48,player.y+dy*48,'#ff9b67',22);say('逕庭拳！');}
+ else if(selectedChar==='megumi'){let e=nearest();if(e&&Math.hypot(e.x-player.x,e.y-player.y)<260){damage(e,42,dx*13,dy*13);burst(e.x,e.y,'#8d9bce',26)}else burst(player.x+dx*80,player.y+dy*80,'#8d9bce',20);say('玉犬・突襲！');}
+ else if(selectedChar==='nobara'){let e=nearest();if(e&&Math.hypot(e.x-player.x,e.y-player.y)<300){damage(e,38,dx*5,dy*5);burst(e.x,e.y,'#e7a45b',20)}else burst(player.x+dx*90,player.y+dy*90,'#e7a45b',16);say('芻靈咒法・釘！');}
+ else{let x=player.x+dx*155,y=player.y+dy*155;ring(x,y,'#36aaff',24);if(shots.length<MAX_SHOTS){shots=shots.filter(s=>s.type!=='blue');shots.push({x,y,vx:0,vy:0,life:360,type:'blue',fixed:true});}say('蒼！固定在原地！再用赫命中蒼，可融合成茈！')}
+ }
+ if(type==='red'){
+ if(selectedChar==='sukuna'){let e=nearest();if(e&&Math.hypot(e.x-player.x,e.y-player.y)<340){damage(e,88,dx*18,dy*18);burst(e.x,e.y,'#ff315b',35)}else burst(player.x+dx*90,player.y+dy*90,'#ff315b',20);say('宿儺・捌！');}
+ else if(selectedChar==='mahoraga'){let e=nearest();if(e&&Math.hypot(e.x-player.x,e.y-player.y)<280){damage(e,92,dx*18,dy*18);burst(e.x,e.y,'#d9e2ff',35)}else burst(player.x+dx*65,player.y+dy*65,'#d9e2ff',18);say('魔虛羅・斬擊！');}
+ else if(selectedChar==='yuji'){let e=nearest();if(e&&Math.hypot(e.x-player.x,e.y-player.y)<125){damage(e,62,dx*16,dy*16);burst(e.x,e.y,'#ffcf76',34);shake=9;}else burst(player.x+dx*55,player.y+dy*55,'#ffcf76',14);say('黑閃！');}
+ else if(selectedChar==='megumi'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<190){damage(e,30,-dx*5,-dy*5);burst(e.x,e.y,'#6e83b8',10)}}ring(player.x,player.y,'#7188c5',100);say('鵺・雷擊！');}
+ else if(selectedChar==='nobara'){let e=nearest();if(e&&Math.hypot(e.x-player.x,e.y-player.y)<330){damage(e,58,0,0);for(const other of enemies){if(!other.dead&&other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<125)damage(other,22,0,0)}burst(e.x,e.y,'#ffbd70',34)}say('共鳴！');}
+ else{if(shots.length<MAX_SHOTS)shots.push({x:player.x+dx*25,y:player.y+dy*25,vx:dx*10,vy:dy*10,life:85,type:'red'});burst(player.x+dx*30,player.y+dy*30,'#ff496e',12);say('赫！瞄準蒼，融合成茈！')}
+ }
+ if(type==='purple'){
+ if(selectedChar==='sukuna'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<230){damage(e,48,0,0);burst(e.x,e.y,'#ff6680',18)}}ring(player.x,player.y,'#ff315b',150);say('宿儺・斬擊連發！');}
+ else if(selectedChar==='mahoraga'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<230)damage(e,105,0,0)}ring(player.x,player.y,'#c6d2f0',180);burst(player.x,player.y,'#dce5ff',45);say('魔虛羅・適應反擊！');}
+ else if(selectedChar==='yuji'){for(const e of enemies){if(!e.dead){let vx=e.x-player.x,vy=e.y-player.y,d=Math.hypot(vx,vy);if(d<120)damage(e,24,vx/(d||1)*8,vy/(d||1)*8)}}burst(player.x,player.y,'#ff8a59',38);say('連續拳！');}
+ else if(selectedChar==='megumi'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<220){damage(e,52,0,0);burst(e.x,e.y,'#5c6c9e',15)}}ring(player.x,player.y,'#59658f',145);say('滿象・水流衝擊！');}
+ else if(selectedChar==='nobara'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<165){damage(e,46,0,0);burst(e.x,e.y,'#d58b54',18)}}ring(player.x,player.y,'#d58b54',120);say('簪！');}
+ else{if(shots.length<MAX_SHOTS)shots.push({x:player.x+dx*28,y:player.y+dy*28,vx:dx*12,vy:dy*12,life:70,type:'purple'});say('茈！');}
+ }
+ if(type==='domain'){
+ if(selectedChar==='sukuna'){domain=220;for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<320){damage(e,105,0,0);burst(e.x,e.y,'#ff315b',25)}}ring(player.x,player.y,'#a7193d',320);burst(player.x,player.y,'#ff315b',70);say('領域展開・伏魔御廚子！');}
+ else if(selectedChar==='mahoraga'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x, e.y-player.y)<300)damage(e,135,0,0)}ring(player.x,player.y,'#dce5ff',260);burst(player.x,player.y,'#dce5ff',65);say('魔虛羅・完全適應！');}
+ else if(selectedChar==='gojo'){domain=260;ring(player.x,player.y,'#a879ff',45);burst(player.x,player.y,'#b58aff',65);say('領域展開・無量空處！');}
+ else if(selectedChar==='megumi'){for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<280)damage(e,75,0,0)}ring(player.x,player.y,'#252b55',280);burst(player.x,player.y,'#6675b8',70);say('領域展開・嵌合暗翳庭！');}
+ else if(selectedChar==='nobara'){for(const e of enemies){if(!e.dead){damage(e,68,0,0);burst(e.x,e.y,'#e9a15e',22)}}ring(player.x,player.y,'#e9a15e',230);burst(player.x,player.y,'#e9a15e',55);say('芻靈咒法・共鳴連鎖！');}
+ else{for(const e of enemies){if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<170)damage(e,85,dx*5,dy*5)}burst(player.x,player.y,'#ffad76',65);say('虎杖・黑閃連擊！');}
+ }
+ if(type==='dash'){let dash=selectedChar==='yuji'?105:155;player.x=clamp(player.x+dx*dash,30,world.w-30);player.y=clamp(player.y+dy*dash,30,world.h-30);player.inv=18;burst(player.x-dx*45,player.y-dy*45,selectedChar==='yuji'?'#ffad76':'#b8eaff',22);say(selectedChar==='yuji'?'突進！':'瞬移！')}
+}
+function damage(e,n,vx=0,vy=0){if(!e||e.dead)return;e.hp-=n;e.hit=8;e.x+=vx;e.y+=vy;burst(e.x,e.y,e.boss?'#ff668f':'#a7e8ff',e.boss?9:5);if(e.boss){e.phase=e.hp<e.max*.5?2:1;document.getElementById('bossfill').style.width=Math.max(0,e.hp/e.max*100)+'%';if(e.hp<=0){e.dead=true;activeBoss=null;bossCooldown=700;document.getElementById('bosshud').style.display='none';say('Boss 擊敗！區域事件完成，獲得大量咒力補給！');player.en=clamp(player.en+25,0,100);}}if(e.hp<=0){e.dead=true;kills++;if(storyMode)stageKills++;burst(e.x,e.y,'#9c79ff',12);
+ const roll=Math.random();if(roll<.24)items.push({x:e.x,y:e.y,type:'energy',life:900});else if(roll<.36)items.push({x:e.x,y:e.y,type:'health',life:900});
+ document.getElementById('kills').textContent=kills;if(kills>0&&kills%8===0)spawnBoss()}}
+function action(a){useSkill(a)}
+function interactNpc(){if(!started||paused)return;say(`${currentZone().npc}：${currentZone().objective}`);}
+function updateStoryUI(){const box=document.getElementById('storyhud');box.style.display=storyMode?'block':'none';document.getElementById('missionmode').textContent=storyMode?'動畫主線':'自由探索';if(!storyMode)return;const st=storyStages[storyStage];document.getElementById('storytitle').textContent=st?st.title:'主線完成';document.getElementById('storylabel').textContent=st?`${st.desc}（${stageKills}/${st.need}）`:'已完成目前主線章節';document.getElementById('storyfill').style.width=st?Math.min(100,stageKills/st.need*100)+'%':'100%';document.getElementById('objective').textContent=st?st.desc:'主線完成！可自由探索涉谷。';}
+function beginStory(){storyMode=true;storyStage=0;stageKills=0;selectedChar='yuji';player.x=1100;player.y=800;player.hp=100;player.en=100;refreshCharacterUI();started=true;document.getElementById('overlay').style.display='none';document.getElementById('mode').textContent='動畫主線';document.getElementById('missionmode').textContent='動畫主線';updateStoryUI();spawn(7);enterZone(2);say('主線開始：第一集，前往校園封印物附近！');}
+function checkStoryProgress(){if(!storyMode)return;const st=storyStages[storyStage];if(st&&stageKills>=st.need){say(`章節完成！解鎖：${st.unlock}`);if(storyStage===0)unlocked.megumi=true;if(storyStage===1)unlocked.nobara=true;if(storyStage===2)unlocked.gojo=true;storyStage++;stageKills=0;if(storyStage>=storyStages.length){storyMode=false;document.getElementById('mode').textContent='涉谷街區';document.getElementById('objective').textContent='主線初版完成・自由探索';say('恭喜！V10.4 主線初版完成，可以自由探索涉谷。');refreshCharacterUI();}else{selectedChar='yuji';refreshCharacterUI();spawn(7+storyStage); }updateStoryUI();}}
+function refreshCharacterUI(){
+ const yuji=selectedChar==='yuji';
+ const names={gojo:'五條悟',yuji:'虎杖悠仁',sukuna:'兩面宿儺',megumi:'伏黑惠',nobara:'釘崎野薔薇',mahoraga:'八握劍異戒神將・魔虛羅'};
+ document.getElementById('charname').textContent=names[selectedChar]||'咒術師';
+ document.querySelectorAll('[data-char]').forEach(b=>{b.disabled=!unlocked[b.dataset.char]||storyMode;});
+ const skillSets={
+ gojo:{blue:'蒼',red:'赫',purple:'茈',domain:'無量空處',dash:'瞬移'},
+ yuji:{blue:'逕庭拳',red:'黑閃',purple:'連續拳',domain:'黑閃連擊',dash:'突進'},
+ sukuna:{blue:'解',red:'捌',purple:'斬擊連發',domain:'伏魔御廚子',dash:'斬步'},
+ megumi:{blue:'玉犬',red:'鵺',purple:'滿象',domain:'嵌合暗翳庭',dash:'影步'},
+ nobara:{blue:'釘',red:'共鳴',purple:'簪',domain:'共鳴連鎖',dash:'翻身閃避'},
+ mahoraga:{blue:'巨刃斬',red:'強力斬擊',purple:'適應反擊',domain:'完全適應',dash:'高速突進'}
+ };
+ const labels=skillSets[selectedChar]||skillSets.gojo;
+ for(const [act,label] of Object.entries(labels)){const b=document.querySelector(`[data-act="${act}"]`);if(b)b.textContent=label;}
+ const domainButton=document.querySelector('[data-act="domain"]');
+ if(domainButton){domainButton.disabled=false;domainButton.textContent=labels.domain;domainButton.title=`${names[selectedChar]}專屬必殺技`;}
+ document.getElementById('sixeyes').style.display=selectedChar==='gojo'?'block':'none';
+ document.getElementById('sukunaSwitch').style.display=(selectedChar==='yuji'&&!sukunaActive&&!sukunaUsed&&started&&player.hp<=25)?'block':'none';
+ if(mahoragaActive){document.querySelectorAll('[data-char]').forEach(b=>b.disabled=true);}
+}
+document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();action(b.dataset.act)})});
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pointer=null;
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveJoy(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveJoy(e)});
+function moveJoy(e){let r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),lim=42;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;nub.style.transform=`translate(${dx}px,${dy}px)`}
+function resetJoy(){pointer=null;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.repeat)return;let k=e.key.toLowerCase();if(k==='j')action('attack');if(k==='u')action('blue');if(k==='i')action('red');if(k==='o')action('purple');if(k===' ')action('dash');if(k==='k')action('domain');if(k==='e'&&started)interactNpc();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('mapoverlay').style.display='none'});
+
+const mapChoices=document.getElementById('mapchoices');
+zones.forEach((z,i)=>{const b=document.createElement('button');b.textContent=z.name;b.style.minHeight='52px';b.onclick=()=>enterZone(i);mapChoices.appendChild(b)});
+document.getElementById('mapbtn').onclick=()=>{document.getElementById('mapoverlay').style.display='flex'};
+document.getElementById('talkbtn').onclick=interactNpc;
+document.getElementById('closemap').onclick=()=>{document.getElementById('mapoverlay').style.display='none'};
+
+document.getElementById('switch').onclick=()=>{arena=!arena;player.hp=100;player.en=100;spawn(arena?7:10);document.getElementById('mode').textContent=arena?'競技場':'涉谷街區';document.getElementById('switch').textContent=arena?'切換：探索區':'切換：競技場';say(arena?'進入競技場！敵人更強了。':'回到涉谷街區，自由探索吧！')};
+document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'繼續':'暫停';say(paused?'遊戲已暫停':'繼續戰鬥！')};
+
+const aiStart=document.getElementById('startai'),setup=document.getElementById('aisetup');
+function fillAISelects(){for(const id of ['aiplayer','aiopponent']){const el=document.getElementById(id);el.innerHTML='';for(const [k,v] of Object.entries(aiNames)){const o=document.createElement('option');o.value=k;o.textContent=v;el.appendChild(o)}}document.getElementById('aiplayer').value=selectedChar in aiNames?selectedChar:'gojo';document.getElementById('aiopponent').value='sukuna';}
+aiStart.onclick=()=>{fillAISelects();setup.style.display=setup.style.display==='block'?'none':'block'};
+document.getElementById('aigo').onclick=()=>{aiPlayerChar=document.getElementById('aiplayer').value;const foe=document.getElementById('aiopponent').value;aiDifficulty=Number(document.getElementById('aidifficulty').value);if(aiPlayerChar==='sukuna'||aiPlayerChar==='mahoraga'){selectedChar=aiPlayerChar;}else selectedChar=aiPlayerChar;storyMode=false;aiBattle=true;aiCooldown=45;player.x=world.w/2-150;player.y=world.h/2;player.hp=100;player.en=100;player.inv=50;enemies=[];activeBoss=null;enemies.push({fighter:true,char:foe,x:world.w/2+150,y:world.h/2,r:22,hp:100,max:100,spd:1.15,hit:0});started=true;document.getElementById('overlay').style.display='none';document.getElementById('mode').textContent='AI 對戰';document.getElementById('missionmode').textContent='AI 對戰';document.getElementById('objective').textContent='擊敗對手：'+aiNames[foe];document.getElementById('bosshud').style.display='block';document.getElementById('bosstitle').textContent=aiNames[foe]+'（AI）';refreshCharacterUI();say('AI 對戰開始！對手：'+aiNames[foe]);};
+
+document.getElementById('start').onclick=()=>{storyMode=false;refreshCharacterUI();started=true;document.getElementById('overlay').style.display='none';document.getElementById('storyhud').style.display='none';enterZone(0);say('抵達涉谷！自由探索街區，尋找咒靈！')};
+document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{if(b.disabled||!unlocked[b.dataset.char]||storyMode)return;selectedChar=b.dataset.char;if(selectedChar!=='gojo'){sixEyes=false;document.getElementById('sixeyes').textContent='六眼：關閉';document.getElementById('sixeyes').classList.remove('active');}document.querySelectorAll('[data-char]').forEach(x=>x.classList.toggle('selected',x===b));refreshCharacterUI();});
+document.getElementById('startstory').onclick=beginStory;
+document.getElementById('sukunaSwitch').onclick=switchToSukuna;
+document.getElementById('storybtn').onclick=()=>{if(storyMode){say('目前正在進行動畫主線！');return;}beginStory();};
+document.getElementById('itembtn').onclick=()=>{
+ const energyGain=Math.min(30,100-player.en);
+ if(energyPotions>0&&energyGain>0){player.en=clamp(player.en+30,0,100);energyPotions--;burst(player.x,player.y,'#55e6ff',24);say(`咒力恢復 +${energyGain}！`);}
+ else if(healthPotions>0&&player.hp<100){const gain=Math.min(40,100-player.hp);player.hp=clamp(player.hp+40,0,100);healthPotions--;burst(player.x,player.y,'#70ff9c',24);say(`生命恢復 +${gain}！`);}
+ else if(energyPotions+healthPotions===0)say('沒有藥水！擊敗咒靈有機會掉落。');
+ else if(player.en>=100&&player.hp>=100)say('生命與咒力都已滿，沒有消耗藥水。');
+ else say('目前沒有可使用的藥水。');
+ document.getElementById('energyPotions').textContent=energyPotions;document.getElementById('healthPotions').textContent=healthPotions;document.getElementById('energy').textContent=Math.floor(player.en)+(sixEyes?' ✦':'');
+};
+document.getElementById('sixeyes').onclick=()=>{if(selectedChar!=='gojo'){say('六眼只有五條悟能使用！');return;}sixEyes=!sixEyes;document.getElementById('sixeyes').textContent='六眼：'+(sixEyes?'啟動':'關閉');document.getElementById('sixeyes').classList.toggle('active',sixEyes);ring(player.x,player.y,sixEyes?'#7ceaff':'#6688aa',sixEyes?55:25);burst(player.x,player.y,sixEyes?'#8ceaff':'#6688aa',sixEyes?30:10);say(sixEyes?'六眼啟動！技能消耗減半，咒力恢復加快！':'六眼解除。');};
+document.getElementById('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement){await document.getElementById('console').requestFullscreen();}else{await document.exitFullscreen();}}catch(e){say('瀏覽器未允許全螢幕，請使用瀏覽器選單的全螢幕功能。')}};
+document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreen').textContent=document.fullscreenElement?'⤢ 還原':'⛶ 最大化';resize();});
+function update(){
+ if(!started||paused)return;
+ if(cutscene>0){cutscene--;if(cutscene===1)say(`${currentZone().name}：可以開始探索了！靠近 NPC 按 E 互動。`);}
+ if(bossIntro>0)bossIntro--;if(bossCooldown>0)bossCooldown--;
+ if(mahoragaActive&&--mahoragaTimer<=0){endMahoraga();}
+ if(sukunaActive&&--sukunaTimer<=0){endSukuna();}
+ blindfoldProgress+=((sixEyes?1:0)-blindfoldProgress)*.11;
+ if(Math.abs((sixEyes?1:0)-blindfoldProgress)<.008)blindfoldProgress=sixEyes?1:0;
+ let mx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),m=Math.hypot(mx,my);
+ if(m>0.1&&cutscene<=0){mx/=Math.max(1,m);my/=Math.max(1,m);player.x=clamp(player.x+mx*3.6,20,world.w-20);player.y=clamp(player.y+my*3.6,20,world.h-20);player.face=Math.atan2(my,mx);walkBlend=Math.min(1,walkBlend+.18);gaitPhase+=.16;}else{walkBlend=Math.max(0,walkBlend-.14);gaitPhase+=.018;}
+ player.en=clamp(player.en+(sixEyes?.075:.035),0,100);if(player.inv>0)player.inv--;if(player.attack>0)player.attack--;if(domain>0)domain--;
+ for(const e of enemies){if(e.dead)continue;let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
+ if(e.fighter){const desired=aiDifficulty>1.1?58:aiDifficulty<.9?82:68;if(d>desired+8){e.x+=dx/d*e.spd*aiDifficulty*1.25;e.y+=dy/d*e.spd*aiDifficulty*1.25;}else if(d<desired-12){e.x-=dx/d*e.spd*.65;e.y-=dy/d*e.spd*.65;}if(aiCooldown>0)aiCooldown--;if(d<105&&aiCooldown<=0&&player.inv<=0){const hit=aiDifficulty>1.1?7:aiDifficulty<.9?2.5:4.5;player.hp=Math.max(0,player.hp-hit);player.inv=12;aiCooldown=aiDifficulty>1.1?34:aiDifficulty<.9?75:52;burst(player.x,player.y,e.char==='sukuna'?'#ff315b':'#8bdcff',12);say((aiNames[e.char]||'AI')+' 發動攻擊！');}}
+ else if(d>30){e.x+=dx/d*(e.boss&&e.phase===2?e.spd*1.65:e.spd);e.y+=dy/d*(e.boss&&e.phase===2?e.spd*1.65:e.spd)}
+ e.x=clamp(e.x,35,world.w-35);e.y=clamp(e.y,35,world.h-35);
+ if(!e.fighter&&d<(e.boss?48:36)&&player.inv<=0){player.hp-=e.boss?.32:.12;if(Math.random()<.025)burst(player.x,player.y,'#ff6b86',3)}if(e.hit>0)e.hit--}
+ for(const s of shots){if(s.type!=='blue'&&!s.fixed){s.x+=s.vx;s.y+=s.vy;}s.life--;}
+ // 赫射中固定在原地的蒼，融合成茈
+ for(const red of shots.filter(s=>s.type==='red'&&s.life>0)){const orb=shots.find(s=>s.type==='blue'&&s.life>0&&Math.hypot(s.x-red.x,s.y-red.y)<30);if(orb){const speed=Math.hypot(red.vx,red.vy)||1;shots.push({x:orb.x,y:orb.y,vx:0,vy:0,life:150,type:'purple',fixed:true,hitTargets:[]});orb.life=0;red.life=0;burst(orb.x,orb.y,'#c58aff',45);ring(orb.x,orb.y,'#e2aaff',48);shake=8;say('蒼＋赫融合！虛式「茈」在原地爆發！');}}
+ for(const s of shots){if(s.life<=0||s.type==='blue'||s.type==='red')continue;for(const e of enemies){if(e.dead)continue;let d=Math.hypot(e.x-s.x,e.y-s.y);if(s.type==='purple'&&s.fixed){if(d<e.r+58&&!s.hitTargets.includes(e)){damage(e,125,0,0);s.hitTargets.push(e);burst(e.x,e.y,'#c58aff',18);shake=12;}}else if(d<e.r+18){damage(e,58,s.vx*.35,s.vy*.35);s.life=0;burst(s.x,s.y,'#ff647d',32);break}}}
+ // 蒼固定不動，但會輕微牽引附近敵人
+ for(const orb of shots.filter(s=>s.type==='blue'&&s.life>0)){for(const e of enemies){if(e.dead)continue;const dx=orb.x-e.x,dy=orb.y-e.y,d=Math.hypot(dx,dy);if(d<155&&d>1){e.x+=dx/d*.8;e.y+=dy/d*.8;}}}
+ shots=shots.filter(s=>s.life>0);
+ if(domain>0){for(const e of enemies){if(e.dead)continue;let d=Math.hypot(e.x-player.x,e.y-player.y);if(d<250&&Math.random()<.08)damage(e,1)}}
+ for(const it of items){it.life--;if(Math.hypot(it.x-player.x,it.y-player.y)<34){if(it.type==='energy'){energyPotions++;say('撿到能量藥水！')}else{healthPotions++;say('撿到補血藥水！')}it.life=0}}
+ items=items.filter(it=>it.life>0);
+ for(const p of fx){p.x+=p.vx||0;p.y+=p.vy||0;p.life--}fx=fx.filter(p=>p.life>0);
+ document.getElementById('energyPotions').textContent=energyPotions;document.getElementById('healthPotions').textContent=healthPotions;
+ if(aiBattle){const defeated=enemies.find(e=>e.fighter&&e.hp<=0);if(defeated){aiBattle=false;defeated.dead=true;document.getElementById('bosshud').style.display='none';document.getElementById('objective').textContent='AI 對戰勝利！';say('勝利！你擊敗了 AI 對手！');document.getElementById('overlay').style.display='flex';}}
+ enemies=enemies.filter(e=>!e.dead);if(mahoragaActive&&enemies.length===0){endMahoraga();}checkStoryProgress();updateStoryUI();if(!aiBattle&&!mahoragaActive&&enemies.length<4&&enemies.length<MAX_ENEMIES){let add=Math.min(5,MAX_ENEMIES-enemies.length);for(let i=0;i<add;i++){let a=Math.random()*Math.PI*2,d=260+Math.random()*300;enemies.push({x:clamp(player.x+Math.cos(a)*d,30,world.w-30),y:clamp(player.y+Math.sin(a)*d,30,world.h-30),r:arena?18:16,hp:arena?95:55,max:arena?95:55,spd:arena?1.05:.72,hit:0})}}
+ if(player.hp<=0){if(aiBattle){aiBattle=false;enemies=[];document.getElementById('bosshud').style.display='none';document.getElementById('overlay').style.display='flex';say('這場 AI 對戰落敗了，再挑戰一次吧！');}if(sukunaActive){sukunaActive=false;sukunaTimer=0;selectedChar='yuji';}sukunaUsed=false;player.hp=100;player.en=100;refreshCharacterUI();player.x=world.w/2;player.y=world.h/2;player.inv=90;burst(player.x,player.y,'#fff',55);say('重生！重新出發！')}
+ document.getElementById('sukunaSwitch').style.display=(selectedChar==='yuji'&&!sukunaActive&&!sukunaUsed&&player.hp<=25)?'block':'none';
+ document.getElementById('hp').style.width=player.hp+'%';document.getElementById('energy').textContent=Math.floor(player.en)+(sixEyes?' ✦':'');if(activeBoss&&!activeBoss.dead)document.getElementById('bossfill').style.width=Math.max(0,activeBoss.hp/activeBoss.max*100)+'%';
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);let camX=clamp(player.x-W/2,0,world.w-W),camY=clamp(player.y-H/2,0,world.h-H);
+ if(shake>0){camX+=(Math.random()-.5)*shake;camY+=(Math.random()-.5)*shake;shake*=.82}
+ ctx.save();ctx.translate(-camX,-camY);
+ if(currentZone().id==='shibuya'||arena){
+ // 涉谷風格開放世界：柏油道路、斑馬線、商店街與高樓街廓
+ ctx.fillStyle='#343d49';ctx.fillRect(0,0,world.w,world.h);
+ // 城市街廓、人行道與不同外觀的商店大樓
+ for(let bx=0;bx<world.w;bx+=550)for(let by=0;by<world.h;by+=400){
+   ctx.fillStyle='#59616b';ctx.fillRect(bx+78,by+72,394,256);
+   ctx.fillStyle='#7b8188';ctx.fillRect(bx+91,by+85,368,230);
+   const buildings=[[bx+112,by+105,132,82,'#293b50'],[bx+270,by+104,166,92,'#34465b'],[bx+116,by+218,92,82,'#26384b'],[bx+232,by+220,205,78,'#405064']];
+   for(let j=0;j<buildings.length;j++){
+    const [x,y,w,h,c]=buildings[j];ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
+    ctx.fillStyle='#52677e';ctx.fillRect(x+5,y+5,w-10,7);ctx.strokeStyle='#9ab0c455';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle=j%2?'#8bc7df':'#e2b86d';
+    for(let wx=x+12;wx<x+w-8;wx+=25)for(let wy=y+22;wy<y+h-8;wy+=24)ctx.fillRect(wx,wy,10,9);
+   }
+   ctx.fillStyle='#e7d6b1';ctx.fillRect(bx+118,by+190,84,17);ctx.fillStyle='#18283b';ctx.font='bold 10px sans-serif';ctx.fillText('SHIBUYA SHOP',bx+123,by+202);
+ }
+ // 主要道路與車道線
+ ctx.fillStyle='#252d38';for(let x=0;x<world.w;x+=550)ctx.fillRect(x,0,78,world.h);for(let y=0;y<world.h;y+=400)ctx.fillRect(0,y,world.w,72);
+ ctx.strokeStyle='#d7d0ad';ctx.lineWidth=3;ctx.setLineDash([22,20]);
+ for(let x=0;x<world.w;x+=550){ctx.beginPath();ctx.moveTo(x+39,0);ctx.lineTo(x+39,world.h);ctx.stroke()}
+ for(let y=0;y<world.h;y+=400){ctx.beginPath();ctx.moveTo(0,y+36);ctx.lineTo(world.w,y+36);ctx.stroke()}ctx.setLineDash([]);
+ // 十字路口斑馬線
+ for(let x=0;x<world.w;x+=550)for(let y=0;y<world.h;y+=400){ctx.fillStyle='#e7e9ed';for(let k=0;k<7;k++){ctx.fillRect(x+5+k*10,y+5,6,58);ctx.fillRect(x+5,y+5+k*9,58,6)}}
+ // 涉谷車站廣場與地鐵入口
+ ctx.fillStyle='#8a929b';ctx.fillRect(1201,690,330,96);ctx.fillStyle='#39495b';ctx.fillRect(1225,705,282,66);ctx.fillStyle='#a9dfff';ctx.fillRect(1260,714,210,18);
+ ctx.fillStyle='#10253b';ctx.font='bold 15px sans-serif';ctx.fillText('SHIBUYA STATION',1269,728);ctx.fillStyle='#151f2c';ctx.fillRect(1276,742,74,25);ctx.fillRect(1375,742,74,25);
+ ctx.fillStyle='#b7d7ef';ctx.font='bold 11px sans-serif';ctx.fillText('SUBWAY',1290,759);ctx.fillText('EXIT',1400,759);
+ ctx.fillStyle='#e7edf5';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('涉谷十字路口',1100,760);ctx.fillStyle='#75d5ff';ctx.font='bold 13px sans-serif';ctx.fillText('SHIBUYA',1100,780);ctx.textAlign='left';
+ ctx.fillStyle='#6ca6d7';ctx.font='18px sans-serif';ctx.fillText(arena?'咒術競技場':(storyMode?'動畫主線・涉谷任務':'涉谷街區・自由探索'),player.x-125,player.y-260);
+ // 主線傳送門：在涉谷中央地標，靠近時提示可從右上角進入主線
+ const portalX=1100,portalY=560;ctx.save();ctx.translate(portalX,portalY);ctx.shadowColor='#b66cff';ctx.shadowBlur=28;ctx.strokeStyle='#c99aff';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,0,34,55,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#79ddff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,23,43,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#e8d5ff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('主線傳送門',0,72);ctx.restore();
+ }else{
+  const palette={school:['#536b60','#344c45','#b8d1a4'],sendai:['#6a7180','#3d485a','#b8d5e8'],schoolruin:['#3e4657','#202938','#8a9ab0'],shinjuku:['#34384b','#1b2237','#c59bdc']};
+  const c=palette[currentZone().id]||palette.school;ctx.fillStyle=c[0];ctx.fillRect(0,0,world.w,world.h);
+  for(let bx=0;bx<world.w;bx+=440)for(let by=0;by<world.h;by+=330){ctx.fillStyle=c[1];ctx.fillRect(bx+35,by+35,360,250);ctx.fillStyle=c[2];ctx.globalAlpha=.22;ctx.fillRect(bx+48,by+48,334,224);ctx.globalAlpha=1;ctx.strokeStyle='#dbe9ff55';ctx.strokeRect(bx+35,by+35,360,250);}
+  ctx.fillStyle='#17253a';ctx.fillRect(0,760,world.w,78);ctx.fillStyle='#e8e1bd';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText(currentZone().name,1100,720);ctx.textAlign='left';
+  if(currentZone().id==='school'){ctx.fillStyle='#a6c5aa';ctx.fillRect(800,350,600,300);ctx.fillStyle='#263d39';ctx.fillRect(850,390,500,210);ctx.fillStyle='#d4dfd1';ctx.font='bold 22px sans-serif';ctx.fillText('東京都立咒術高等專門學校',900,450);}
+  if(currentZone().id==='schoolruin'){ctx.strokeStyle='#aab4c2';ctx.lineWidth=7;for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(650+i*120,360);ctx.lineTo(700+i*120,620);ctx.stroke();}}
+  if(currentZone().id==='shinjuku'){ctx.fillStyle='#a4c5e8';for(let i=0;i<12;i++){ctx.fillRect(200+i*150,260+(i%3)*25,70,280);}}
+  ctx.fillStyle='#e7edf5';ctx.font='bold 17px sans-serif';ctx.fillText(currentZone().objective,player.x-180,player.y-245);
+ }
+ // 區域 NPC：靠近後按 E 互動
+ const npcX=player.x+115,npcY=player.y-55;ctx.fillStyle='#e8c7a9';ctx.beginPath();ctx.arc(npcX,npcY-15,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#35516e';ctx.fillRect(npcX-8,npcY-8,16,24);ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText(currentZone().npc+'（E）',npcX-30,npcY+30);
+ for(const it of items){ctx.save();ctx.shadowBlur=18;ctx.shadowColor=it.type==='energy'?'#4fe8ff':'#68ff9a';ctx.fillStyle=it.type==='energy'?'#3bdcff':'#5cff91';ctx.beginPath();ctx.arc(it.x,it.y,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#061321';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(it.type==='energy'?'⚡':'+',it.x,it.y+4);ctx.restore()}
+ for(const e of enemies){if(e.dead)continue;ctx.save();if(e.fighter){ctx.fillStyle=e.hit>0?'#fff':(e.char==='gojo'?'#69cfff':e.char==='sukuna'?'#ff496e':e.char==='yuji'?'#e76b58':e.char==='megumi'?'#7886c5':'#d9a15b');ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(e.x,e.y,22,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(aiNames[e.char]||'AI',e.x,e.y-32);ctx.fillStyle='#321';ctx.fillRect(e.x-23,e.y+27,46,5);ctx.fillStyle='#ff4c72';ctx.fillRect(e.x-23,e.y+27,46*Math.max(0,e.hp/e.max),5);}else if(e.boss){ctx.shadowColor=e.phase===2?'#ff477e':'#b26bff';ctx.shadowBlur=24;ctx.fillStyle=e.hit>0?'#fff':(e.phase===2?'#9b244f':'#663c86');ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ff9ac2';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(e.phase===2?'狂暴特級咒靈':'特級咒靈',e.x,e.y-e.r-13);ctx.textAlign='left';}else{ctx.beginPath();ctx.fillStyle=e.hit>0?'#fff':'#9d4b79';ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#27152c';ctx.fillRect(e.x-15,e.y-e.r-10,30,4);ctx.fillStyle='#ff6b9e';ctx.fillRect(e.x-15,e.y-e.r-10,30*e.hp/e.max,4)}ctx.restore()}
+ for(const s of shots){if(s.type==='purple'&&s.fixed){const pulse=1+Math.sin((150-s.life)*.22)*.12;ctx.save();ctx.translate(s.x,s.y);ctx.shadowColor='#bd79ff';ctx.shadowBlur=30;ctx.fillStyle='#9b50ed';ctx.beginPath();ctx.arc(0,0,27*pulse,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e5c2ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,43*pulse,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#a77aff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,57*pulse,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.restore();continue;}ctx.beginPath();ctx.fillStyle=s.type==='blue'?'#39caff':(s.type==='red'?'#ff526f':'#b58aff');ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=s.type==='blue'?20:25;ctx.arc(s.x,s.y,s.type==='blue'?20:14,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+ // 無量空處：短暫把戰場轉化成星空領域
+ if(domain>0){
+  const pulse=(260-domain)/260;
+  const radius=360+Math.sin(pulse*18)*18;
+  ctx.save();ctx.beginPath();ctx.arc(player.x,player.y,radius,0,Math.PI*2);ctx.clip();
+  const sky=ctx.createRadialGradient(player.x,player.y,24,player.x,player.y,radius);
+  sky.addColorStop(0,'#34245f');sky.addColorStop(.48,'#171638');sky.addColorStop(1,'#050817');
+  ctx.fillStyle=sky;ctx.fillRect(player.x-radius,player.y-radius,radius*2,radius*2);
+  for(let i=0;i<95;i++){
+   const a=i*2.399+(260-domain)*.012,rr=55+((i*73)%285);
+   const sx=player.x+Math.cos(a)*rr,sy=player.y+Math.sin(a)*rr;
+   ctx.globalAlpha=.35+((i*17)%60)/100;ctx.fillStyle=i%5===0?'#d8c6ff':(i%3===0?'#71dfff':'#ffffff');
+   ctx.beginPath();ctx.arc(sx,sy,i%7===0?2.2:1,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  for(let i=0;i<4;i++){
+   ctx.beginPath();ctx.strokeStyle=i%2?'#8b75ff':'#71dcff';ctx.globalAlpha=.38-i*.06;
+   ctx.lineWidth=3-i*.35;ctx.ellipse(player.x,player.y,105+i*58,72+i*43,(260-domain)*.012+i*.7,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.strokeStyle='#d5b8ff';ctx.lineWidth=5;ctx.shadowColor='#a879ff';ctx.shadowBlur=24;
+  ctx.arc(player.x,player.y,250+Math.sin((260-domain)*.08)*12,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='#e5d5ff';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('無量空處',player.x,player.y-285);ctx.textAlign='left';
+ }
+ // 伏黑召喚後倒在原地，魔虛羅由玩家接手操控
+ if(megumiDown){ctx.save();ctx.translate(megumiDown.x,megumiDown.y);ctx.rotate(-Math.PI/2);ctx.fillStyle='#101827';ctx.fillRect(-17,-4,34,10);ctx.fillStyle='#172238';ctx.fillRect(-20,-13,12,10);ctx.fillRect(8,-13,12,10);ctx.fillStyle='#e9c8b4';ctx.fillRect(15,-5,10,9);ctx.restore();}
+ // Q版像素角色：依選角繪製不同髮型、制服與配色
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.face);
+ if(selectedChar==='sukuna'){
+   ctx.fillStyle='#321522';ctx.fillRect(-13,-8,26,28);ctx.fillStyle='#e8b69d';ctx.fillRect(-9,-27,18,19);ctx.fillStyle='#231522';ctx.fillRect(-11,-31,22,7);ctx.fillRect(-14,-28,5,9);ctx.fillRect(-6,-36,5,8);ctx.fillRect(2,-35,5,8);ctx.fillRect(9,-30,5,8);ctx.fillStyle='#9f263e';ctx.fillRect(-8,-18,5,2);ctx.fillRect(3,-18,5,2);ctx.fillRect(-8,-10,16,2);ctx.fillStyle='#e8b69d';ctx.fillRect(-15,-3,5,13);ctx.fillRect(10,-3,5,13);ctx.fillStyle='#1a101a';ctx.fillRect(-10,17,8,13);ctx.fillRect(3,17,8,13);ctx.fillStyle='#0b0b12';ctx.fillRect(-12,28,11,4);ctx.fillRect(3,28,11,4);ctx.strokeStyle='#ff496e';ctx.lineWidth=2;ctx.strokeRect(-14,-29,28,25);
+ } else if(selectedChar==='mahoraga'){
+   ctx.fillStyle='#d8ddeb';ctx.fillRect(-13,-8,26,28);ctx.fillStyle='#aab6d2';ctx.fillRect(-17,-3,7,19);ctx.fillRect(10,-3,7,19);ctx.fillStyle='#e7edf8';ctx.fillRect(-12,-29,24,22);ctx.fillStyle='#687895';ctx.fillRect(-15,-32,30,7);ctx.fillStyle='#28334b';ctx.fillRect(-8,-20,5,3);ctx.fillRect(4,-20,5,3);ctx.fillStyle='#dce5f5';ctx.fillRect(-5,-39,10,9);ctx.fillStyle='#b8c5df';ctx.fillRect(-10,19,8,12);ctx.fillRect(3,19,8,12);ctx.fillStyle='#5a6b8d';ctx.fillRect(-12,28,10,4);ctx.fillRect(3,28,10,4);
+   ctx.save();ctx.rotate(Math.sin(gaitPhase)*.08);ctx.fillStyle='#aebbd7';ctx.fillRect(17,-10,5,38);ctx.fillStyle='#e9eef9';ctx.fillRect(14,-16,11,10);ctx.restore();
+   ctx.strokeStyle='#e3e9f7';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-42,13,Math.PI,Math.PI*2);ctx.stroke();ctx.fillStyle='#dbe4f6';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('適應',0,-54);ctx.textAlign='left';
+ } else {
+ const step=Math.sin(gaitPhase)*walkBlend*3, arm=-Math.sin(gaitPhase)*walkBlend*2.6;
+ ctx.fillStyle='#03071199';ctx.fillRect(-14,24,28,5);
+ // 腿部：左右交替踏步
+ ctx.fillStyle=selectedChar==='yuji'?'#252d3b':selectedChar==='megumi'?'#111a2b':selectedChar==='nobara'?'#65452f':'#263b5b';
+ ctx.fillRect(-10-step,17,8,12+Math.abs(step)*.2);ctx.fillRect(3+step,17,8,12+Math.abs(step)*.2);
+ ctx.fillStyle='#101827';ctx.fillRect(-12-step,27,11,4);ctx.fillRect(3+step,27,11,4);
+ // 身體與制服
+ const coat=selectedChar==='yuji'?'#263b54':selectedChar==='megumi'?'#101827':selectedChar==='nobara'?'#765034':'#080f20';
+ ctx.fillStyle=coat;ctx.fillRect(-11,-5,22,24);ctx.fillRect(-8,-8,16,5);
+ if(selectedChar==='yuji'){ctx.fillStyle='#c73545';ctx.fillRect(-10,-5,20,5);ctx.fillRect(-12,-1,4,7);ctx.fillRect(8,-1,4,7);}
+ if(selectedChar==='megumi'){ctx.fillStyle='#33435c';ctx.fillRect(-2,-4,4,17);ctx.fillRect(-9,2,18,3);}
+ if(selectedChar==='nobara'){ctx.fillStyle='#b47a45';ctx.fillRect(-10,-5,20,4);ctx.fillStyle='#d8a45d';ctx.fillRect(-2,-4,4,14);}
+ if(selectedChar==='gojo'){ctx.fillStyle='#263957';ctx.fillRect(-10,1,20,3);}
+ // 手臂隨步伐擺動
+ ctx.fillStyle=selectedChar==='nobara'?'#e9c2a5':'#e9c8b4';
+ ctx.fillRect(-15+arm,-3,5,13);ctx.fillRect(10-arm,-3,5,13);
+ // 頭部與各角色髮型
+ ctx.fillStyle='#f2d7c6';ctx.fillRect(-9,-27,18,19);
+ if(selectedChar==='gojo'){
+   ctx.fillStyle='#f4f8ff';ctx.fillRect(-11,-31,22,8);ctx.fillRect(-13,-29,5,9);ctx.fillRect(-7,-38,5,10);ctx.fillRect(1,-40,5,12);ctx.fillRect(8,-35,6,9);ctx.fillRect(-4,-33,7,8);
+   // 眼罩與六眼
+   const reveal=blindfoldProgress, bandY=-23-9*reveal;
+   if(reveal>0.05){ctx.fillStyle='#fff';ctx.fillRect(-7,-18,5,3);ctx.fillRect(2,-18,5,3);ctx.fillStyle='#55d9ff';ctx.fillRect(-5,-18,2,2);ctx.fillRect(4,-18,2,2);}
+   ctx.fillStyle='#10182b';ctx.fillRect(-11,bandY,22,5);
+   if(sixEyes){ctx.strokeStyle='#83edff';ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.strokeRect(-16,-43,32,35);ctx.globalAlpha=1;}
+ }else if(selectedChar==='yuji'){
+   ctx.fillStyle='#d85a65';ctx.fillRect(-10,-31,20,7);ctx.fillRect(-12,-29,5,8);ctx.fillRect(-7,-37,5,9);ctx.fillRect(1,-35,5,8);ctx.fillRect(7,-33,6,8);ctx.fillRect(-3,-29,6,5);
+   ctx.fillStyle='#3b2630';ctx.fillRect(-7,-17,4,2);ctx.fillRect(3,-17,4,2);ctx.fillRect(-2,-12,4,1);
+ }else if(selectedChar==='megumi'){
+   ctx.fillStyle='#172238';ctx.fillRect(-11,-31,22,7);ctx.fillRect(-13,-29,5,10);ctx.fillRect(-8,-37,5,10);ctx.fillRect(-2,-34,5,9);ctx.fillRect(4,-38,5,11);ctx.fillRect(9,-31,5,9);ctx.fillRect(-5,-27,7,7);
+   ctx.fillStyle='#263c66';ctx.fillRect(-7,-17,4,2);ctx.fillRect(3,-17,4,2);ctx.fillRect(-2,-12,4,1);
+ }else if(selectedChar==='nobara'){
+   ctx.fillStyle='#b86e32';ctx.fillRect(-11,-31,22,9);ctx.fillRect(-13,-27,5,12);ctx.fillRect(8,-27,5,12);ctx.fillRect(-8,-35,16,6);ctx.fillRect(-4,-29,8,4);
+   ctx.fillStyle='#51352d';ctx.fillRect(-7,-17,4,2);ctx.fillRect(3,-17,4,2);ctx.fillRect(-2,-12,4,1);
+   // 釘崎的小鎚子
+   ctx.fillStyle='#9b754d';ctx.fillRect(15,-5,3,18);ctx.fillStyle='#9ca9b8';ctx.fillRect(12,-8,9,5);
+ }
+ }
+ ctx.restore();
+ for(const p of fx){ctx.globalAlpha=p.life/p.max;ctx.strokeStyle=p.color;ctx.fillStyle=p.color;if(p.ring){ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,p.ring*(1-p.life/p.max)+8,0,Math.PI*2);ctx.stroke()}else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
+ ctx.restore();
+}
+function loop(t){requestAnimationFrame(loop);if(t-lastFrame<30){return}lastFrame=t;update();draw()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){joy.x=joy.y=0;keys={};resetJoy()}});
+ loop(0);
+})();
+</script>
+</body></html>
